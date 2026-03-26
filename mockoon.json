@@ -1,0 +1,493 @@
+{
+  "uuid": "8677e02b-667f-4d87-bd47-285785184b7f",
+  "lastMigration": 33,
+  "name": "Todos",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 3000,
+  "hostname": "",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "5a7dee75-8387-43a2-a804-547eb27034f3",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "todos/",
+      "responses": [
+        {
+          "uuid": "b9d5dad3-9869-4e91-9420-6fb2bb01ea2e",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "xwp9",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "b3cfbe0d-665d-48c5-b6d4-51515460e8db",
+      "type": "http",
+      "documentation": "",
+      "method": "post",
+      "endpoint": "todos/",
+      "responses": [
+        {
+          "uuid": "57dd9349-ea9b-4342-ae9f-55a491c822a5",
+          "body": "{\"error\": \"Invalid request\"}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Default bad request",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e9a0f35d-ca7f-4d8b-b2c2-7cc5d93c4934",
+          "body": "{\"error\": \"Todos with type meeting must have meetingDetails provided\"}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Prevent meeting type with null meeting details",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "type",
+              "value": "meeting",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "meetingDetails",
+              "value": "",
+              "invert": false,
+              "operator": "null"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "977c4121-cf54-426a-a838-e5e6e5a372fb",
+          "body": "{\"error\": \"Periodic todos must have recurrenceDetails provided\"}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Prevent periodic todos without recurrence details",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "recurrence",
+              "value": "periodic",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "recurrenceDetails",
+              "value": "",
+              "invert": false,
+              "operator": "null"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e9ec55db-ded9-4aca-8ce6-d75c484020ea",
+          "body": "{\"error\": \"Todos can't be created if already completed\"}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Complete todos can't be created",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "status",
+              "value": "completed",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "1e4a283e-fc71-40b5-a8ad-b56d52f9e586",
+          "body": "{\"error\": \"Periodic todos must be created with frequency being daily, weekly or monthly\"}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Invalid recurrence details",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "recurrenceDetails",
+              "value": "",
+              "invert": true,
+              "operator": "null"
+            },
+            {
+              "target": "body",
+              "modifier": "recurrenceDetails.frequency",
+              "value": "daily|weekly|monthly",
+              "invert": true,
+              "operator": "regex"
+            },
+            {
+              "target": "body",
+              "modifier": "recurrence",
+              "value": "periodic",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "3f901a48-2490-4146-afec-27920af22ef9",
+          "body": "{\"error\": \"At least one attendee is required for meeting todos\"}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Invalid meeting details",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "type",
+              "value": "meeting",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "meetingDetails",
+              "value": "",
+              "invert": true,
+              "operator": "null"
+            },
+            {
+              "target": "body",
+              "modifier": "meetingDetails.attendees",
+              "value": "",
+              "invert": false,
+              "operator": "empty_array"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "ebb524db-a79f-4b5f-928d-45c585b68eb7",
+          "body": "{\"error\": \"Task todos can't have meeting details\"}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Prevent task todos with meeting details",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "type",
+              "value": "task",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "meetingDetails",
+              "value": "",
+              "invert": true,
+              "operator": "null"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "071dc0bc-0e5b-4152-b452-e16f130870ce",
+          "body": "{\"error\": \"One-off todos can't have recurrence details\"}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Prevent one-off todos with recurrence details",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "recurrence",
+              "value": "oneOff",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "recurrenceDetails",
+              "value": "",
+              "invert": true,
+              "operator": "null"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "01ba955f-efd9-49b7-aae2-658f89d791a6",
+          "body": "{{setVar \"todo\" (objectMerge (object id=(faker 'string.uuid')) (bodyRaw))}}\n{{setData \"push\" \"todos\" \"\" @todo}}\n\n{{{stringify @todo}}}",
+          "latency": 0,
+          "statusCode": 201,
+          "label": "",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "xwp9",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "type",
+              "value": "task|meeting",
+              "invert": false,
+              "operator": "regex"
+            },
+            {
+              "target": "body",
+              "modifier": "priority",
+              "value": "low|medium|high",
+              "invert": false,
+              "operator": "regex"
+            },
+            {
+              "target": "body",
+              "modifier": "status",
+              "value": "pending",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "67cdb4dc-c116-49ec-9aff-42fc79d6e450",
+      "type": "http",
+      "documentation": "",
+      "method": "put",
+      "endpoint": "todos/:uuid/complete/",
+      "responses": [
+        {
+          "uuid": "119b081f-26f4-449f-9ef0-bc27204730bc",
+          "body": "{{setGlobalVar \"found\" false}}\n\n{{#each (dataRaw \"todos\")}}\n  {{#if (eq (stringify this.id) (urlParam \"uuid\"))}}\n    {{setGlobalVar \"found\" true}}\n    {{setData \"merge\" \"todos\" @index (object status=\"completed\")}}\n  {{/if}}\n{{/each}}\n\n{{#if (getGlobalVar \"found\")}}\n  {{ status 200 }}\n  {}\n{{else}}\n  {{ status 404 }}\n  {}\n{{/if}}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "37972523-5eff-4bc8-945d-7c70219a96dd",
+      "type": "http",
+      "documentation": "",
+      "method": "delete",
+      "endpoint": "todos/:uuid/",
+      "responses": [
+        {
+          "uuid": "86783748-a307-4aa2-9348-e1c87335ed63",
+          "body": "{{setGlobalVar \"found\" false}}\n\n{{#each (dataRaw \"todos\")}}\n  {{#if (eq (stringify this.id) (urlParam \"uuid\"))}}\n    {{setGlobalVar \"found\" true}}\n    {{setData \"del\" \"todos\" @index}}\n  {{/if}}\n{{/each}}\n\n{{#if (getGlobalVar \"found\")}}\n  {{ status 200 }}\n  {}\n{{else}}\n  {{ status 404 }}\n  {}\n{{/if}}",
+          "latency": 0,
+          "statusCode": 204,
+          "label": "",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "rootChildren": [
+    {
+      "type": "route",
+      "uuid": "5a7dee75-8387-43a2-a804-547eb27034f3"
+    },
+    {
+      "type": "route",
+      "uuid": "b3cfbe0d-665d-48c5-b6d4-51515460e8db"
+    },
+    {
+      "type": "route",
+      "uuid": "67cdb4dc-c116-49ec-9aff-42fc79d6e450"
+    },
+    {
+      "type": "route",
+      "uuid": "37972523-5eff-4bc8-945d-7c70219a96dd"
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [
+    {
+      "key": "Content-Type",
+      "value": "application/json"
+    },
+    {
+      "key": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "key": "Access-Control-Allow-Methods",
+      "value": "GET,POST,PUT,PATCH,DELETE,HEAD,OPTIONS"
+    },
+    {
+      "key": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Origin, Accept, Authorization, Content-Length, X-Requested-With"
+    }
+  ],
+  "proxyReqHeaders": [
+    {
+      "key": "",
+      "value": ""
+    }
+  ],
+  "proxyResHeaders": [
+    {
+      "key": "",
+      "value": ""
+    }
+  ],
+  "data": [
+    {
+      "uuid": "a1348404-2765-4e73-8c01-4af457fb2891",
+      "id": "xwp9",
+      "name": "todos",
+      "documentation": "",
+      "value": "[\n  {\n    \"id\": \"6e8212c4-d66a-44f2-8592-68632443f9b6\",\n    \"title\": \"Prepare lasagnas\",\n    \"priority\": \"low\",\n    \"status\": \"pending\",\n    \"type\": \"task\",\n    \"tags\": [\"food\"],\n    \"recurrence\": \"oneOff\",\n    \"recurrenceDetails\": null,\n    \"meetingDetails\": null\n  },\n  {\n    \"id\": \"b151ef04-19b7-4a50-ac93-d8b31c25cee6\",\n    \"title\": \"Go for a run\",\n    \"priority\": \"medium\",\n    \"status\": \"pending\",\n    \"type\": \"task\",\n    \"tags\": [\"sport\"],\n    \"recurrence\": \"periodic\",\n    \"recurrenceDetails\": {\n      \"frequency\": \"weekly\"\n    },\n    \"meetingDetails\": null\n  },\n  {\n    \"id\": \"4e7512d3-cd51-482c-be61-c0527aade076\",\n    \"title\": \"Stand-up\",\n    \"priority\": \"medium\",\n    \"status\": \"pending\",\n    \"type\": \"meeting\",\n    \"tags\": [\"work\"],\n    \"recurrence\": \"periodic\",\n    \"recurrenceDetails\": {\n      \"frequency\": \"daily\"\n    },\n    \"meetingDetails\": {\n      \"location\": \"Conference room\",\n      \"attendees\": [\"Alice\", \"Bob\", \"Charlie\"]\n    }\n  },\n  {\n    \"id\": \"2f2b916a-23e7-485e-b67b-ccdfc7e28799\",\n    \"title\": \"Secret project\",\n    \"priority\": \"high\",\n    \"status\": \"pending\",\n    \"type\": \"meeting\",\n    \"tags\": [\"secret\", \"personal\"],\n    \"recurrence\": \"one-off\",\n    \"recurrenceDetails\": null,\n    \"meetingDetails\": {\n      \"location\": \"Secret Room\",\n      \"attendees\": [\"Bob\", \"Patrick\"]\n    }\n  },\n  {\n    \"id\": \"09d5d9cb-47ce-488f-9f41-7a8e7ed4a161\",\n    \"title\": \"Buy food\",\n    \"priority\": \"low\",\n    \"status\": \"completed\",\n    \"type\": \"task\",\n    \"tags\": [\"food\"],\n    \"recurrence\": \"one-off\",\n    \"recurrenceDetails\": null,\n    \"meetingDetails\": null\n  }\n]"
+    }
+  ],
+  "callbacks": []
+}

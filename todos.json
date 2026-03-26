@@ -1,0 +1,67 @@
+[
+  {
+    "id": "6e8212c4-d66a-44f2-8592-68632443f9b6",
+    "title": "Prepare lasagnas",
+    "priority": "low",
+    "status": "pending",
+    "type": "task",
+    "tags": ["food"],
+    "recurrence": "oneOff",
+    "recurrenceDetails": null,
+    "meetingDetails": null
+  },
+  {
+    "id": "b151ef04-19b7-4a50-ac93-d8b31c25cee6",
+    "title": "Go for a run",
+    "priority": "medium",
+    "status": "pending",
+    "type": "task",
+    "tags": ["sport"],
+    "recurrence": "periodic",
+    "recurrenceDetails": {
+      "frequency": "weekly"
+    },
+    "meetingDetails": null
+  },
+  {
+    "id": "4e7512d3-cd51-482c-be61-c0527aade076",
+    "title": "Stand-up",
+    "priority": "medium",
+    "status": "pending",
+    "type": "meeting",
+    "tags": ["work"],
+    "recurrence": "periodic",
+    "recurrenceDetails": {
+      "frequency": "daily"
+    },
+    "meetingDetails": {
+      "location": "Conference room",
+      "attendees": ["Alice", "Bob", "Charlie"]
+    }
+  },
+  {
+    "id": "2f2b916a-23e7-485e-b67b-ccdfc7e28799",
+    "title": "Secret project",
+    "priority": "high",
+    "status": "pending",
+    "type": "meeting",
+    "tags": ["secret", "personal"],
+    "recurrence": "one-off",
+    "recurrenceDetails": null,
+    "meetingDetails": {
+      "location": "Secret Room",
+      "attendees": ["Bob", "Patrick"]
+    }
+  },
+  {
+    "id": "09d5d9cb-47ce-488f-9f41-7a8e7ed4a161",
+    "title": "Buy food",
+    "priority": "low",
+    "status": "completed",
+    "type": "task",
+    "tags": ["food"],
+    "recurrence": "one-off",
+    "recurrenceDetails": null,
+    "meetingDetails": null
+  }
+]
