@@ -58,7 +58,6 @@ export const useTodos = (refreshSignal: number = 0): UseTodosReturn => {
     fetchTodos();
   }, [refreshSignal]);
 
-  // ========== MUTATIONS ==========
   const handleCompleteTodo = async (id: string) => {
     try {
       setError(null);

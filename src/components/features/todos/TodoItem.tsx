@@ -41,6 +41,26 @@ const TodoItem = ({ todo, onComplete, onDelete }: Props) => {
           </span>
         )}
 
+        {todo.type === 'meeting' && todo.meetingDetails?.location && (
+          <span
+            className="px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800"
+            title={`Lieu: ${todo.meetingDetails.location}`}
+          >
+            Lieu: {todo.meetingDetails.location}
+          </span>
+        )}
+
+        {todo.type === 'meeting' &&
+          todo.meetingDetails?.attendees?.map((attendee) => (
+            <span
+              key={`${todo.id}-${attendee}`}
+              className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800"
+              title={`Participant: ${attendee}`}
+            >
+              @{attendee}
+            </span>
+          ))}
+
         {todo.tags.map((tag) => (
           <span key={tag} className="px-2 py-0.5 bg-gray-200 text-gray-700 text-xs rounded">
             {tag}

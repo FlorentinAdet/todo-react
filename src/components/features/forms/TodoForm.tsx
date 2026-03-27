@@ -26,7 +26,8 @@ const TodoForm = ({ isOpen, onClose, onCreated }: Props) => {
   const [recurrence, setRecurrence] = useState<RecurrenceType>('oneOff');
   const [frequency, setFrequency] = useState<Frequency>('weekly');
   const [location, setLocation] = useState('');
-  const [attendees, setAttendees] = useState('');
+  const [attendees, setAttendees] = useState<string[]>([]);
+  const [attendeeInput, setAttendeeInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,7 +40,8 @@ const TodoForm = ({ isOpen, onClose, onCreated }: Props) => {
     setRecurrence('oneOff');
     setFrequency('weekly');
     setLocation('');
-    setAttendees('');
+    setAttendees([]);
+    setAttendeeInput('');
     setTags([]);
     setTagInput('');
     setError(null);
@@ -143,6 +145,31 @@ const TodoForm = ({ isOpen, onClose, onCreated }: Props) => {
     }
   };
 
+  const addAttendee = (rawAttendee: string) => {
+    const cleanedAttendee = rawAttendee.trim();
+    if (!cleanedAttendee || attendees.includes(cleanedAttendee)) {
+      return;
+    }
+    setAttendees((current) => [...current, cleanedAttendee]);
+  };
+
+  const removeAttendee = (attendee: string) => {
+    setAttendees((current) => current.filter((item) => item !== attendee));
+  };
+
+  const handleAttendeeKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      addAttendee(attendeeInput);
+      setAttendeeInput('');
+      return;
+    }
+
+    if (e.key === 'Backspace' && !attendeeInput && attendees.length > 0) {
+      removeAttendee(attendees[attendees.length - 1]);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -160,6 +187,11 @@ const TodoForm = ({ isOpen, onClose, onCreated }: Props) => {
     try {
       setIsSubmitting(true);
 
+      const cleanedAttendeeInput = attendeeInput.trim();
+      const effectiveAttendees = cleanedAttendeeInput
+        ? Array.from(new Set([...attendees, cleanedAttendeeInput]))
+        : attendees;
+
       const payload = buildCreateTodoPayload({
         title,
         priority,
@@ -167,7 +199,7 @@ const TodoForm = ({ isOpen, onClose, onCreated }: Props) => {
         recurrence,
         frequency,
         location,
-        attendees,
+        attendees: effectiveAttendees.join(', '),
         tags,
         tagInput,
       });
@@ -279,12 +311,43 @@ const TodoForm = ({ isOpen, onClose, onCreated }: Props) => {
                 onChange={setLocation}
                 placeholder="Salle A / Meet"
               />
-              <FormInput
-                label="Participants (séparés par des virgules)"
-                value={attendees}
-                onChange={setAttendees}
-                placeholder="alice, bob"
-              />
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  Participants (ajout avec espace)
+                </label>
+                <div className="flex min-h-[44px] w-full flex-wrap items-center gap-2 rounded-lg border border-slate-300 px-2 py-2 focus-within:border-blue-500">
+                  {attendees.map((attendee) => (
+                    <span
+                      key={attendee}
+                      className="inline-flex items-center gap-1 rounded-md bg-slate-200 px-2 py-1 text-xs font-medium text-slate-700"
+                    >
+                      {attendee}
+                      <button
+                        type="button"
+                        onClick={() => removeAttendee(attendee)}
+                        className="rounded px-1 text-slate-500 hover:bg-slate-300"
+                        aria-label={`Retirer le participant ${attendee}`}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+
+                  <input
+                    value={attendeeInput}
+                    onChange={(e) => setAttendeeInput(e.target.value)}
+                    onKeyDown={handleAttendeeKeyDown}
+                    onBlur={() => {
+                      if (attendeeInput.trim()) {
+                        addAttendee(attendeeInput);
+                        setAttendeeInput('');
+                      }
+                    }}
+                    className="min-w-[180px] flex-1 border-none px-1 py-1 outline-none"
+                    placeholder="ex: alice"
+                  />
+                </div>
+              </div>
             </div>
           )}
 
